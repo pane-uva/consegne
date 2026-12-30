@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Consegne notte</title>
+<meta name="claude:search" content="Bozza di app per registrare di notte le consegne di un panificio. Si sceglie un cliente, si aggiungono i pesi dei sacchetti per categoria (pane, brioches, pizza, focaccia e altri prodotti) e si preme Invio per bloccare. Tema scuro con pulsanti grandi, simile a una lista di consegne.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--tx:#1d1b18;--mut:#6b655c;--ac:#b4570f;--acx:#fff;--ok:#1f7a3a;--wr:#a06100;--bd:#ddd6ca;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111214;--card:#1c1e22;--tx:#f1efe9;--mut:#9a968c;--ac:#f0a04b;--acx:#1a1100;--ok:#5fd17f;--wr:#f0c04b;--bd:#33363c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111214;--card:#1c1e22;--tx:#f1efe9;--mut:#9a968c;--ac:#f0a04b;--acx:#1a1100;--ok:#5fd17f;--wr:#f0c04b;--bd:#33363c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer;touch-action:manipulation}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--bd)}
+header h1{flex:1;margin:0;font-size:22px}
+.b{background:var(--card);border:1px solid var(--bd);padding:14px 18px;min-height:52px}
+.p{background:var(--ac);color:var(--acx);font-weight:700;padding:14px 22px;min-height:52px}
+.p[disabled]{opacity:.35}
+main{padding:12px 14px 90px;max-width:760px;margin:0 auto}
+.cl{display:flex;width:100%;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--bd);padding:20px 18px;margin-bottom:10px;text-align:left;font-size:20px}
+.st{font-size:15px;color:var(--mut)}.st.s{color:var(--ok);font-weight:700}.st.d{color:var(--wr);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.row .n{width:34%;font-weight:700}
+.row .n small{display:block;color:var(--mut);font-weight:400}
+.row .bags{flex:1;display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border:1px solid var(--bd);padding:8px 12px;border-radius:10px;min-height:40px}
+.tot{min-width:64px;text-align:right;font-weight:700;font-size:20px}
+.add{width:56px;height:56px;font-size:30px;background:var(--ac);color:var(--acx);font-weight:700}
+.fab{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.lock .add,.lock .chip{opacity:.5;pointer-events:none}
+.note{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.warn{background:#c62828;color:#fff;font-weight:700;border-radius:12px;padding:12px;margin-bottom:10px}
+.bar{text-align:center;color:var(--mut);font-size:15px;padding:4px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sh{background:var(--card);width:100%;max-width:460px;border-radius:20px 20px 0 0;padding:16px calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px))}
+.disp{font-size:40px;text-align:center;padding:8px;font-weight:700;min-height:64px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{background:var(--bg);border:1px solid var(--bd);font-size:28px;min-height:64px}
+.pad .go{background:var(--ac);color:var(--acx);font-weight:700;grid-column:span 3;font-size:22px}
+textarea{width:100%;height:200px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px;font:13px monospace}
+#rcpt{display:none}
+@media print{body{background:#fff!important;color:#000!important}body>*:not(#rcpt){display:none!important}#rcpt{display:block;color:#000;background:#fff;font-family:Arial,sans-serif;line-height:1.35;padding:2mm;margin:0;border:1px solid #000}#rcpt .r{display:flex;justify-content:space-between;gap:6px}#rcpt table{width:100%;border-collapse:collapse;font-family:inherit;line-height:inherit}#rcpt th,#rcpt td{white-space:nowrap;text-align:right;vertical-align:top;padding:0 0 0 1.5mm}#rcpt th:first-child,#rcpt td:first-child{text-align:left;padding-left:0}#rcpt .r span:first-child{flex:1}#rcpt .r span:last-child{text-align:right;white-space:nowrap}#rcpt .sp{height:6px}}
+</style>
+<style id="pg"></style>
+</head>
+<body>
+<header id="h"></header>
+<main id="m"></main>
+<div id="o"></div>
+<div id="rcpt"></div>
+<script>
+const VER=3;
+let CATS=[["bianco", "Pane bianco", "kg"], ["scuro", "Pane scuro", "kg"], ["nociuva", "Pane noci-uva", "kg"], ["piccolo", "Pane piccolo", "kg"], ["secco", "Pane secco/grattugiato", "kg"], ["brioches", "Brioches", "pezzi"], ["pizza", "Pizza", "pezzi"], ["pizzaf", "Pizza farcita", "pezzi"], ["focaccia", "Focaccia", "pezzi"], ["focacciaf", "Focaccia farcita", "pezzi"], ["spongade", "Spongade", "pezzi"], ["spongadep", "Spongade piccole", "pezzi"], ["grissini", "Grissini", "kg"], ["pizzette", "Pizzette/salatini", "kg"], ["dolcetti", "Dolcetti/biscotti", "kg"], ["crostata", "Crostata/panettoni", "kg"], ["pallineb", "Palline bianche", "pezzi"], ["pallines", "Palline scure", "pezzi"]],CLIENTI=[],q="";const CONF="consegne-conf-v3";
+function applyConf(c){if(!c||!c.clienti||!c.prodotti)return;CLIENTI=c.clienti;CATS=c.prodotti.map(p=>[p.id,p.nome,p.unita])}
+try{applyConf(JSON.parse(localStorage.getItem(CONF)||"null"))}catch(e){}
+const KEY="consegne-bozza-v3";
+let D={},date=iso(new Date()),view=null,pad=null;
+try{D=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){D={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+const CK="consegne-cfg-v1";let CFG={},run=null,lastErr="";
+try{CFG=JSON.parse(localStorage.getItem(CK)||"{}")}catch(e){CFG={}}
+function bozze(){let n=0;for(const d in D)for(const c in D[d]){const r=D[d][c];if(r.status!=="sent"&&Object.values(r.items).some(x=>x.length))n++}return n}
+function pending(){let n=0;for(const d in D)for(const c in D[d])if(D[d][c].dirty&&D[d][c].status==="sent")n++;return n}
+async function loadConf(){
+ if(!CFG.url||!CFG.secret||!navigator.onLine)return;
+ try{const r=await fetch(CFG.url+"?action=config&v="+VER+"&secret="+encodeURIComponent(CFG.secret));const j=await r.json();
+  if(!j.ok)throw new Error(j.error||"errore");
+  localStorage.setItem(CONF,JSON.stringify(j));applyConf(j);lastErr="";render()}
+ catch(e){lastErr="elenco clienti: "+String(e.message||e);render()}
+}
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const euro=n=>n==null?"":Number(n).toFixed(2).replace(".",",");
+const unitario=n=>n==null?"":Number(n).toFixed(4).replace(/0{1,2}$/,"").replace(".",",");
+function scontrino(j){
+ const riga=(a,b)=>`<div class="r"><span>${a}</span><span>${b}</span></div>`,sp='<div class="sp"></div>';
+ const tr=(c,t="td")=>"<tr>"+c.map(v=>`<${t}>${v}</${t}>`).join("")+"</tr>";
+ let h=j.testa.map(t=>String(t).trim()?`<div>${esc(t)}</div>`:sp).join("")+sp+riga("D.di T.n. "+esc(j.numero),"Data "+esc(j.data))+sp;
+ if(j.conPrezzi){
+  // prodotto, quantità, prezzo e importo sulla stessa riga
+  h+="<table>"+tr(["Descrizione","Q.tà","Prezzo","Importo €"],"th")+j.righe.map(x=>tr([esc(x.nome),fmt(x.qta)+" "+esc(x.unita),unitario(x.prezzo),euro(x.importo)])).join("")+"</table>";
+  h+=sp+riga(`<b>TOT euro (IVA ${j.ivaInclusa?"incl.":"escl."})</b>`,`<b>${euro(j.totale)}</b>`);
+ }else{
+  h+=riga("<b>Descrizione</b>","<b>Quantità</b>")+j.righe.map(x=>riga(esc(x.nome),fmt(x.qta)+" "+esc(x.unita))).join("");
+ }
+ return h+sp+"<div><b>Segue Fattura</b></div>";
+}
+// riduce il carattere della tabella finché ogni riga sta nella larghezza della carta
+function adatta(rc){
+ const t=rc.querySelector("table");if(!t)return;
+ rc.style.display="block";rc.style.visibility="hidden";
+ const cs=getComputedStyle(rc),spazio=rc.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+ for(let p=100;p>=60&&t.offsetWidth>spazio+.5;p-=2)t.style.fontSize=p+"%";
+ rc.style.display="";rc.style.visibility="";
+}
+async function stampa(){
+ const c=view,d=date,r=peek(c);
+ if(!CFG.url||!CFG.secret){alert("Collegamento a Google non configurato.");return}
+ if(!r||r.status!=="sent"){alert("Premi prima Invio, poi Stampa.");return}
+ if(!navigator.onLine){alert("Per stampare serve internet.");return}
+ try{
+  if(r.dirty){await sync();if(r.dirty)await sync();if(r.dirty)throw new Error("invio non ancora arrivato al foglio"+(lastErr?": "+lastErr:""))}
+  const res=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({secret:CFG.secret,v:VER,action:"blocco",date:d,cliente:c})});
+  const j=await res.json();if(!j.ok)throw new Error(j.error||"errore");
+  r.mancanti=j.mancanti;save();render();
+  if(!j.righe.length){alert("Nessun prodotto per questo cliente in questa data: niente da stampare.");return}
+  const w=CFG.w||80,rc=document.getElementById("rcpt");rc.innerHTML=scontrino(j);rc.style.width=(w-4)+"mm";rc.style.fontSize=(w<70?10:12)+"px";adatta(rc);
+  document.getElementById("pg").textContent="@page{size:"+w+"mm auto;margin:0}";
+  setTimeout(()=>window.print(),150);
+ }catch(e){alert("Stampa non riuscita: "+String(e.message||e))}
+}
+function sync(){return run||(run=invia().finally(()=>{run=null}))}
+async function invia(){
+ if(!CFG.url||!CFG.secret||!navigator.onLine||!pending())return;
+ let ch=false,err="";
+ for(const d in D)for(const c in D[d]){const r=D[d][c];if(!r.dirty||r.status!=="sent")continue;
+  const rev=r.rev,body={secret:CFG.secret,v:VER,date:d,cliente:c,note:r.note||"",items:CATS.map(x=>({id:x[0],sacchetti:r.items[x[0]]||[]}))};
+  try{
+   const res=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+   const j=await res.json();if(!j.ok)throw new Error(j.error||"errore");
+   if(r.rev===rev&&r.status==="sent"){r.dirty=false;r.mancanti=j.mancanti||[];if(!r.note&&!Object.values(r.items).some(a=>a.length))r.status="";save();ch=true}
+  }catch(e){err=c+": "+String(e.message||e)}
+ }
+ lastErr=err;
+ const a=document.activeElement;if((ch||err)&&!(a&&a.tagName==="INPUT"))render();
+}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function shift(n){const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+n);date=iso(d);render()}
+function rec(c){D[date]=D[date]||{};return D[date][c]=D[date][c]||{status:"",items:{},note:""}}
+function peek(c){return(D[date]||{})[c]}
+function sum(a){return Math.round((a||[]).reduce((x,y)=>x+y,0)*100)/100}
+function fmt(n){return String(n).replace(".",",")}
+function st(c){const r=peek(c);if(!r||!Object.values(r.items).some(a=>a.length))return["Vuoto",""];if(r.status==="sent")return r.dirty?["Inviato · da sincronizzare","d"]:r.mancanti&&r.mancanti.length?["Inviato · manca un prezzo","d"]:["Inviato ✓","s"];return["Bozza","d"]}
+function listHtml(){
+ if(!CLIENTI.length)return`<div class="bar">Elenco clienti vuoto: premi “Collegamento” e poi “Aggiorna elenco” (serve internet).</div>`;
+ const t=q.trim().toLowerCase();
+ return CLIENTI.map((c,i)=>{if(t&&!c.toLowerCase().includes(t))return"";const[x,k]=st(c);return`<button class="cl" data-a="open" data-i="${i}"><span>${c}</span><span class="st ${k}">${x}</span></button>`}).join("")
+}
+function render(){
+ const h=document.getElementById("h"),m=document.getElementById("m");
+ const dl=new Date(date+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
+ if(view===null){
+  h.innerHTML=`<button class="b" data-a="d-1">‹</button><h1 style="text-align:center">${dl}</h1><button class="b" data-a="d1">›</button>`;
+  m.innerHTML=`<input class="note" id="q" placeholder="Cerca cliente…" value="${q.replace(/"/g,"&quot;")}" style="margin-bottom:10px"><div id="lst">${listHtml()}</div>`+
+   `<div class="bar">${!CFG.url?"Collegamento a Google non configurato":pending()?pending()+" client"+(pending()>1?"i":"e")+" in attesa di sincronizzazione":"Tutto sincronizzato ✓"}${bozze()?"<br><b style='color:var(--wr)'>⚠ "+bozze()+" bozz"+(bozze()>1?"e":"a")+" NON inviat"+(bozze()>1?"e":"a")+": apri il cliente e premi Invio</b>":""}${lastErr?"<br>Ultimo errore: "+lastErr:""}</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="b" data-a="cfg">Collegamento</button><button class="b" data-a="conf">Aggiorna elenco</button><button class="b" data-a="exp">Esporta notte</button><button class="b" data-a="w">Scontrino: ${CFG.w||80} mm</button><button class="b" data-a="theme">Chiaro / Scuro</button></div>`;
+ document.getElementById("q").oninput=ev=>{q=ev.target.value;document.getElementById("lst").innerHTML=listHtml()};
+ }else{
+  const c=view,r=rec(c),sent=r.status==="sent";
+  h.innerHTML=`<button class="b" data-a="back">‹ Clienti</button><h1>${esc(c)}</h1>`+(sent?`<button class="b" data-a="edit">Modifica</button>`:`<button class="p" data-a="send">Invio</button>`);
+  m.innerHTML=(r.mancanti&&r.mancanti.length?`<div class="warn">⚠ Manca il prezzo di: ${esc(r.mancanti.join(", "))}. Avvisa i soci.</div>`:"")+`<div class="${sent?"lock":""}">`+CATS.map(([id,nm,u])=>{const a=r.items[id]||[];
+   return`<div class="row"><div class="n">${nm}<small>${u==="kg"?"kg":"pezzi"}</small></div><div class="bags">${a.map((v,j)=>`<button class="chip" data-a="del" data-c="${id}" data-j="${j}">${fmt(v)} ✕</button>`).join("")}</div><div class="tot">${a.length?fmt(sum(a)):""}</div><button class="add" data-a="add" data-c="${id}">+</button></div>`}).join("")+
+   `<input class="note" id="nt" placeholder="Nota" value="${(r.note||"").replace(/"/g,"&quot;")}" ${sent?"disabled":""}></div>`+
+   (sent?`<div class="bar">Inviato alle ${r.ts}. Premi “Modifica” per cambiare.</div>`:"")+`<button class="p fab" data-a="print">🖨 Stampa</button>`;
+  const nt=document.getElementById("nt");if(nt)nt.oninput=()=>{r.note=nt.value;save()};
+ }
+}
+function keypad(){
+ const o=document.getElementById("o");
+ if(!pad){o.innerHTML="";return}
+ const u=CATS.find(x=>x[0]===pad.c)[2]==="kg"?"kg":"pezzi";
+ o.innerHTML=`<div class="ov"><div class="sh"><div class="st">${CATS.find(x=>x[0]===pad.c)[1]} – nuovo sacchetto (${u})</div><div class="disp">${pad.v||"0"}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,",",0,"⌫"].map(k=>`<button data-a="k" data-k="${k}">${k}</button>`).join("")}<button class="go" data-a="ok">Aggiungi</button><button class="b" style="grid-column:span 3;min-height:52px" data-a="x">Annulla</button></div></div></div>`;
+}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a;
+ if(a==="open"){view=CLIENTI[+t.dataset.i];render()}
+ else if(a==="back"){view=null;render()}
+ else if(a==="d-1")shift(-1);else if(a==="d1")shift(1);
+ else if(a==="add"){pad={c:t.dataset.c,v:""};keypad()}
+ else if(a==="k"){const k=t.dataset.k;if(k==="⌫")pad.v=pad.v.slice(0,-1);else if(k===","){if(CATS.find(x=>x[0]===pad.c)[2]==="kg"&&!pad.v.includes(","))pad.v=(pad.v||"0")+","}else if(pad.v.length<6)pad.v+=k;keypad()}
+ else if(a==="x"){pad=null;keypad()}
+ else if(a==="ok"){const n=parseFloat((pad.v||"0").replace(",","."));if(n>0){const r=rec(view);(r.items[pad.c]=r.items[pad.c]||[]).push(n);r.status="draft";save()}pad=null;keypad();render()}
+ else if(a==="del"){const r=rec(view);r.items[t.dataset.c].splice(+t.dataset.j,1);save();render()}
+ else if(a==="send"){const r=rec(view);r.status="sent";r.dirty=true;r.rev=(r.rev||0)+1;r.ts=new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});save();render();sync()}
+ else if(a==="cfg"){const u=prompt("Indirizzo del ponte (URL dell'app web Apps Script):",CFG.url||"");if(u===null)return;const k=prompt("Parola segreta:",CFG.secret||"");if(k===null)return;CFG={...CFG,url:u.trim(),secret:k.trim()};try{localStorage.setItem(CK,JSON.stringify(CFG))}catch(e){}render();loadConf();sync()}
+ else if(a==="conf"){loadConf()}
+ else if(a==="print"){stampa()}
+ else if(a==="w"){const x=prompt("Larghezza della carta dello scontrino in mm (di solito 80 o 58):",CFG.w||80);if(x===null)return;const n=parseInt(x,10);if(n>=40&&n<=120){CFG.w=n;try{localStorage.setItem(CK,JSON.stringify(CFG))}catch(e){}render()}}
+ else if(a==="edit"){const r=rec(view);r.status="draft";save();render()}
+ else if(a==="theme"){const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"}
+ else if(a==="exp"){let s="Data;Cliente;Prodotto;Quantità;Unità;Nota\n";const d=D[date]||{};CLIENTI.forEach(c=>{const r=d[c];if(!r)return;let n=r.note||"";CATS.forEach(([id,nm,u])=>{const a=r.items[id];if(a&&a.length){s+=[date,c,nm,fmt(sum(a)),u,n].join(";")+"\n";n=""}})});
+  document.getElementById("o").innerHTML=`<div class="ov"><div class="sh"><div class="st">Copia di emergenza – ${date}</div><textarea readonly>${s}</textarea><button class="b" style="width:100%;margin-top:10px" data-a="x">Chiudi</button></div></div>`}
+});
+document.documentElement.dataset.theme="dark";
+window.addEventListener("online",()=>{loadConf();sync()});
+setInterval(sync,30000);
+render();loadConf();sync();
+</script>
+</body>
+</html>
